@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Caccia all’idea – Open Day</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+  :root{--ink:#1b2a41;--tile:#f2c14e;--tile-edge:#c9962a;--paper:#fffaf0;--ok:#bfe8c8;--no:#f6c6c0}
+  html,body{margin:0;height:100%;overflow:hidden;background:var(--ink);font-family:"Avenir Next","Trebuchet MS",system-ui,sans-serif}
+  #tiles{position:fixed;top:0;left:0;right:0;z-index:10;display:flex;gap:8px;justify-content:center;padding:max(10px,env(safe-area-inset-top)) 12px 10px;pointer-events:none}
+  .tile{width:46px;height:54px;border-radius:10px;display:grid;place-items:center;font:800 26px/1 "Avenir Next","Trebuchet MS",system-ui,sans-serif;background:rgba(27,42,65,.75);color:rgba(255,255,255,.35);border:2px dashed rgba(255,255,255,.35)}
+  .tile.on{background:var(--tile);color:var(--ink);border:2px solid var(--tile-edge);box-shadow:0 3px 0 var(--tile-edge)}
+  #hint,#panel{position:fixed;left:12px;right:12px;bottom:max(14px,env(safe-area-inset-bottom));z-index:10;margin:0 auto;max-width:520px;box-sizing:border-box}
+  #hint{background:rgba(27,42,65,.85);color:#fff;border-radius:16px;padding:12px 16px;text-align:center;font-size:16px}
+  #panel{display:none;background:var(--paper);color:var(--ink);border-radius:20px;padding:16px}
+  #panel h2{margin:0 0 4px;font-size:15px;color:#8a5a00}
+  #panel p{margin:0 0 12px;font-size:19px;line-height:1.3}
+  #opts{display:grid;gap:8px}
+  button{font:inherit;cursor:pointer}
+  #opts button{padding:13px;border-radius:12px;border:2px solid var(--ink);background:#fff;color:var(--ink);font-size:17px;font-weight:700}
+  #opts button.good{background:var(--ok)} #opts button.bad{background:var(--no)}
+  #opts button:focus-visible,#again:focus-visible{outline:3px solid #2b6cb0;outline-offset:2px}
+  #end{position:fixed;inset:0;z-index:20;display:none;place-items:center;text-align:center;background:rgba(27,42,65,.94);color:#fff;padding:24px}
+  #end .word{font:800 64px/1 "Avenir Next","Trebuchet MS",system-ui,sans-serif;letter-spacing:.12em;color:var(--tile);margin:16px 0}
+  #end p{font-size:19px;line-height:1.4;margin:0 auto;max-width:420px}
+  #again{margin-top:22px;padding:10px 18px;border-radius:12px;border:2px solid #fff;background:none;color:#fff;font-size:16px}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/aframe@1.5.0/dist/aframe.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
+</head>
+<body>
+
+<div id="tiles" aria-label="Lettere trovate"></div>
+<div id="hint">Inquadra un cartellone con la fotocamera</div>
+<div id="panel" role="dialog" aria-live="polite"></div>
+<div id="end">
+  <div>
+    <p>Hai trovato tutte le lettere! La parola segreta è</p>
+    <div class="word" id="word"></div>
+    <p>Mostra questa schermata all’accoglienza per ritirare il tuo premio.</p>
+    <button id="again">Ricomincia</button>
+  </div>
+</div>
+
+<!-- Per usare i tuoi cartelloni: crea il file .mind da https://hiukim.github.io/mind-ar-js-doc/tools/compile
+     (carica le 4 immagini in ordine), salvalo accanto a questa pagina e sostituisci l’indirizzo qui sotto con ./targets.mind
+     Il file di prova qui sotto riconosce una sola immagine (la “card” di esempio di MindAR): la postazione 1. -->
+<a-scene
+  mindar-image="imageTargetSrc: https://cdn.jsdelivr.net/gh/hiukim/mind-ar-js@1.2.5/examples/image-tracking/assets/card-example/card.mind; maxTrack: 1; uiScanning: no; uiLoading: no"
+  color-space="sRGB" renderer="colorManagement: true, physicallyCorrectLights"
+  vr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false">
+
+  <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
+
+  <!-- Postazione 1: Scienze, vulcano -->
+  <a-entity mindar-image-target="targetIndex: 0" id="m0">
+    <a-entity rotation="90 0 0" position="0 0 0.05">
+      <a-cone position="0 0.25 0" radius-bottom="0.35" radius-top="0.1" height="0.5" color="#7a4b2a" animation="property: rotation; to: 0 360 0; loop: true; dur: 8000; easing: linear"></a-cone>
+      <a-sphere position="0 0.58 0" radius="0.14" color="#ff7a1a"></a-sphere>
+    </a-entity>
+  </a-entity>
+
+  <!-- Postazione 2: Matematica, prisma esagonale -->
+  <a-entity mindar-image-target="targetIndex: 1" id="m1">
+    <a-entity rotation="90 0 0" position="0 0 0.05">
+      <a-cylinder position="0 0.25 0" radius="0.3" height="0.5" segments-radial="6" color="#2b8aa8" animation="property: rotation; to: 0 360 0; loop: true; dur: 6000; easing: linear"></a-cylinder>
+    </a-entity>
+  </a-entity>
+
+  <!-- Postazione 3: Musica, nodo sonoro -->
+  <a-entity mindar-image-target="targetIndex: 2" id="m2">
+    <a-entity rotation="90 0 0" position="0 0 0.05">
+      <a-torus-knot position="0 0.3 0" radius="0.2" radius-tubular="0.05" color="#c2487d" animation="property: rotation; to: 360 360 0; loop: true; dur: 7000; easing: linear"></a-torus-knot>
+    </a-entity>
+  </a-entity>
+
+  <!-- Postazione 4: Inglese, libro -->
+  <a-entity mindar-image-target="targetIndex: 3" id="m3">
+    <a-entity rotation="90 0 0" position="0 0 0.05">
+      <a-box position="0 0.15 0" width="0.5" height="0.3" depth="0.7" color="#5b8c3a" animation="property: rotation; to: 0 360 0; loop: true; dur: 9000; easing: linear"></a-box>
+    </a-entity>
+  </a-entity>
+
+  <a-light type="ambient" intensity="0.9"></a-light>
+  <a-light type="directional" intensity="0.8" position="1 2 3"></a-light>
+</a-scene>
+
+<script>
+  // ——— Contenuti: modifica qui domande, risposte e parola segreta ———
+  var WORD = "IDEA"; // una lettera per postazione
+  var STATIONS = [
+    { materia: "Scienze",    q: "Come si chiama il magma quando esce da un vulcano?", opts: ["Lava", "Argilla", "Sabbia"], ok: 0 },
+    { materia: "Matematica", q: "Quanti lati ha un esagono?",                          opts: ["5", "6", "8"],               ok: 1 },
+    { materia: "Musica",     q: "Quante note ci sono nella scala di Do maggiore?",     opts: ["5", "7", "12"],              ok: 1 },
+    { materia: "Inglese",    q: "How do you say “scuola” in English?",                 opts: ["Skool", "Escuela", "School"], ok: 2 }
+  ];
+  // ———————————————————————————————————————————————————————————————
+
+  var KEY = "caccia-idea-v1", got = [], cur = null, done = false;
+  try { got = JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { got = []; }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(got)); } catch (e) {} }
+
+  var tiles = document.getElementById("tiles"), panel = document.getElementById("panel"),
+      hint = document.getElementById("hint"), end = document.getElementById("end");
+
+  function renderTiles() {
+    tiles.innerHTML = "";
+    STATIONS.forEach(function (s, i) {
+      var d = document.createElement("div");
+      var on = got.indexOf(i) > -1;
+      d.className = "tile" + (on ? " on" : "");
+      d.textContent = on ? WORD[i] : "?";
+      tiles.appendChild(d);
+    });
+  }
+
+  function show(i) {
+    cur = i; hint.style.display = "none"; panel.style.display = "block"; panel.innerHTML = "";
+    var s = STATIONS[i];
+    var h = document.createElement("h2"); h.textContent = "Postazione " + (i + 1) + " – " + s.materia;
+    var p = document.createElement("p");
+    panel.appendChild(h); panel.appendChild(p);
+    if (got.indexOf(i) > -1) { p.textContent = "Postazione già superata. La tua lettera è “" + WORD[i] + "”."; return; }
+    p.textContent = s.q;
+    var box = document.createElement("div"); box.id = "opts"; panel.appendChild(box);
+    s.opts.forEach(function (t, k) {
+      var b = document.createElement("button"); b.textContent = t;
+      b.onclick = function () { answer(i, k, b, p, box); };
+      box.appendChild(b);
+    });
+  }
+
+  function answer(i, k, btn, p, box) {
+    if (k !== STATIONS[i].ok) { btn.className = "bad"; return; }
+    btn.className = "good";
+    if (got.indexOf(i) < 0) got.push(i);
+    save(); renderTiles();
+    p.textContent = "Esatto! Hai guadagnato la lettera “" + WORD[i] + "”.";
+    box.remove();
+    var el = document.querySelector("#m" + i + " > a-entity");
+    if (el) el.setAttribute("animation__pop", "property: scale; from: 1 1 1; to: 1.5 1.5 1.5; dir: alternate; dur: 250; loop: 3");
+    if (got.length === STATIONS.length) setTimeout(finish, 1400);
+  }
+
+  function finish() {
+    done = true; document.getElementById("word").textContent = WORD; end.style.display = "grid";
+  }
+
+  function hide() {
+    cur = null; panel.style.display = "none"; if (!done) hint.style.display = "block";
+  }
+
+  document.getElementById("again").onclick = function () {
+    got = []; save(); done = false; end.style.display = "none"; renderTiles(); hide();
+  };
+
+  document.querySelectorAll("[mindar-image-target]").forEach(function (el, i) {
+    el.addEventListener("targetFound", function () { show(i); });
+    el.addEventListener("targetLost", hide);
+  });
+
+  renderTiles();
+  if (got.length === STATIONS.length) finish();
+</script>
+</body>
+</html>
