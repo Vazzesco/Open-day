@@ -14,10 +14,10 @@
   #hint{background:rgba(27,42,65,.85);color:#fff;border-radius:16px;padding:12px 16px;text-align:center;font-size:16px}
   #panel{display:none;background:var(--paper);color:var(--ink);border-radius:20px;padding:16px}
   #panel h2{margin:0 0 4px;font-size:15px;color:#8a5a00}
-  #panel p{margin:0 0 12px;font-size:19px;line-height:1.3}
+  #panel p{margin:0 0 14px;font-size:22px;line-height:1.3}
   #opts{display:grid;gap:8px}
   button{font:inherit;cursor:pointer}
-  #opts button{padding:13px;border-radius:12px;border:2px solid var(--ink);background:#fff;color:var(--ink);font-size:17px;font-weight:700}
+  #opts button{padding:16px;min-height:56px;border-radius:14px;border:2px solid var(--ink);background:#fff;color:var(--ink);font-size:21px;font-weight:700}
   #opts button.good{background:var(--ok)} #opts button.bad{background:var(--no)}
   #opts button:focus-visible,#again:focus-visible{outline:3px solid #2b6cb0;outline-offset:2px}
   #end{position:fixed;inset:0;z-index:20;display:none;place-items:center;text-align:center;background:rgba(27,42,65,.94);color:#fff;padding:24px}
@@ -32,13 +32,13 @@
 <body>
 
 <div id="tiles" aria-label="Lettere trovate"></div>
-<div id="hint">Inquadra un cartellone con la fotocamera</div>
+<div id="hint">Cerca un cartellone e inquadralo con la fotocamera</div>
 <div id="panel" role="dialog" aria-live="polite"></div>
 <div id="end">
   <div>
-    <p>Hai trovato tutte le lettere! La parola segreta è</p>
+    <p>Complimenti, esploratore! Hai trovato tutte le lettere. La parola segreta è</p>
     <div class="word" id="word"></div>
-    <p>Mostra questa schermata all’accoglienza per ritirare il tuo premio.</p>
+    <p>Mostra questa schermata a un insegnante all’accoglienza per ritirare il tuo premio.</p>
     <button id="again">Ricomincia</button>
   </div>
 </div>
@@ -90,10 +90,10 @@
   // ——— Contenuti: modifica qui domande, risposte e parola segreta ———
   var WORD = "IDEA"; // una lettera per postazione
   var STATIONS = [
-    { materia: "Scienze",    q: "Come si chiama il magma quando esce da un vulcano?", opts: ["Lava", "Argilla", "Sabbia"], ok: 0 },
-    { materia: "Matematica", q: "Quanti lati ha un esagono?",                          opts: ["5", "6", "8"],               ok: 1 },
-    { materia: "Musica",     q: "Quante note ci sono nella scala di Do maggiore?",     opts: ["5", "7", "12"],              ok: 1 },
-    { materia: "Inglese",    q: "How do you say “scuola” in English?",                 opts: ["Skool", "Escuela", "School"], ok: 2 }
+    { materia: "Scienze",    q: "Come si chiama la roccia fusa che esce dal vulcano?",           opts: ["Lava", "Panna", "Sabbia"],    ok: 0 },
+    { materia: "Matematica", q: "Guarda il solido: quanti lati ha la sua forma, un esagono?",    opts: ["4", "6", "10"],              ok: 1 },
+    { materia: "Musica",     q: "Conta le note: do, re, mi, fa, sol, la, si. Quante sono?",      opts: ["5", "7", "9"],               ok: 1 },
+    { materia: "Inglese",    q: "Come si dice “scuola” in inglese?",                             opts: ["Skool", "Escuela", "School"], ok: 2 }
   ];
   // ———————————————————————————————————————————————————————————————
 
@@ -132,11 +132,11 @@
   }
 
   function answer(i, k, btn, p, box) {
-    if (k !== STATIONS[i].ok) { btn.className = "bad"; return; }
+    if (k !== STATIONS[i].ok) { btn.className = "bad"; btn.disabled = true; btn.textContent += " – riprova!"; return; }
     btn.className = "good";
     if (got.indexOf(i) < 0) got.push(i);
     save(); renderTiles();
-    p.textContent = "Esatto! Hai guadagnato la lettera “" + WORD[i] + "”.";
+    p.textContent = "Bravo! Hai guadagnato la lettera “" + WORD[i] + "”.";
     box.remove();
     var el = document.querySelector("#m" + i + " > a-entity");
     if (el) el.setAttribute("animation__pop", "property: scale; from: 1 1 1; to: 1.5 1.5 1.5; dir: alternate; dur: 250; loop: 3");
